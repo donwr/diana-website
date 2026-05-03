@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Transition Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .video-container { position: relative; width: 600px; height: 400px; border: 2px solid #333; }
+        video { width: 100%; height: 100%; object-fit: cover; }
+        .controls { margin: 20px 0; }
+        button { margin: 5px; padding: 10px 20px; }
+        .log { background: #f0f0f0; padding: 10px; margin: 10px 0; font-family: monospace; height: 300px; overflow-y: scroll; }
+        .status { padding: 10px; background: #e6f3ff; border-left: 4px solid #0066cc; }
+    </style>
+</head>
+<body>
+    <h1>Video Transition Test</h1>
+    
+    <div class="status" id="status">Loading...</div>
+    
+    <div class="video-container">
+        <video id="testVideo" autoplay muted playsinline webkit-playsinline>
+            <source src="./assets/video/All-Night.mp4" type="video/mp4">
+        </video>
+    </div>
+    
+    <div class="controls">
+        <button onclick="forceNext()">Force Next Transition</button>
+        <button onclick="togglePlayback()">Play/Pause</button>
+        <button onclick="clearLog()">Clear Log</button>
+        <button onclick="checkStats()">Check Stats</button>
+    </div>
+    
+    <div class="log" id="log"></div>
+    
+    <script type="module">
+        import { VideoQueue } from './modules/videoQueue.js';
+        import { CloudFrontClient } from './modules/cloudFrontClient.js';
+        
+        let videoQueue = null;
+        let cloudFrontClient = null;
+        const logDiv = document.getElementById('log');
+        const statusDiv = document.getElementById('status');
+        
+        function log(message) {
+            const timestamp = new Date().toISOString().substr(11, 12);
+            const logEntry = `[${timestamp}] ${message}`;
+            logDiv.innerHTML += logEntry + '<br>';
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(logEntry);
+        }
+        
+        function updateStatus(message) {
+            statusDiv.textContent = message;
+            log(`STATUS: ${message}`);
+        }
+        
+        window.forceNext = function() {
+            if (videoQueue) {
+                log('=== FORCING NEXT TRANSITION ===');
+                videoQueue.transitionToNext();
+            }
+        };
+        
+        window.togglePlayback = function() {
+            const video = document.getElementById('testVideo');
+            if (video.paused) {
+                video.play();
+                log('Manual play triggered');
+            } else {
+                video.pause();
+                log('Manual pause triggered');
+            }
+        };
+        
+        window.clearLog = function() {
+            logDiv.innerHTML = '';
+        };
+        
+        window.checkStats = function() {
+            if (window.dianaApp) {
+                const stats = window.dianaApp.getVideoStats();
+                log(`STATS: ${JSON.stringify(stats, null, 2)}`);
+            } else if (videoQueue) {
+                log(`Queue Stats: Index=${videoQueue.getCurrentIndex()}, Length=${videoQueue.getQueueLength()}, State=${videoQueue.getState()}`);
+            }
+        };
+        
+        // Initialize video queue for testing
+        async function initTest() {
+            try {
+                updateStatus('Initializing test...');
+                
+                const videoElement = document.getElementById('testVideo');
+                cloudFrontClient = new CloudFrontClient();
+                
+                videoQueue = new VideoQueue(videoElement, cloudFrontClient, {
+                    autoTransition: true,
+                    preloadNext: true,
+                    fallbackToLocal: true
+                });
+                
+                // Listen to all video events
+                videoQueue.addEventListener('video-changed', (event) => {
+                    log(`VIDEO CHANGED: ${event.detail.video.title} (index: ${event.detail.index})`);
+                    updateStatus(`Now playing: ${event.detail.video.title}`);
+                });
+                
+                videoQueue.addEventListener('transition-start', (event) => {
+                    log(`TRANSITION START: ${event.detail.fromIndex} → ${event.detail.toIndex}`);
+                });
+                
+                videoQueue.addEventListener('transition-end', (event) => {
+                    log(`TRANSITION END: ${event.detail.video.title}`);
+                });
+                
+                videoQueue.addEventListener('video-error', (event) => {
+                    log(`VIDEO ERROR: ${event.detail.type} - ${event.detail.error}`);
+                    updateStatus(`Error: ${event.detail.type}`);
+                });
+                
+                // Load manifest and start
+                await videoQueue.loadVideoManifest('./assets/data/videoManifest.json');
+                await videoQueue.playCurrentVideo();
+                
+                log('=== TEST INITIALIZED SUCCESSFULLY ===');
+                updateStatus('Test running - watching for transitions');
+                
+                // Set up continuous monitoring
+                setInterval(() => {
+                    if (videoQueue) {
+                        const currentVideo = videoQueue.getCurrentVideo();
+                        const activeVideo = videoElement; // This might be swapped internally
+                        if (currentVideo && activeVideo.duration > 0) {
+                            const progress = (activeVideo.currentTime / activeVideo.duration * 100).toFixed(1);
+                            const timeLeft = activeVideo.duration - activeVideo.currentTime;
+                            
+                            if (timeLeft < 2) { // Log when close to end
+                                log(`NEAR END: ${currentVideo.title} - ${activeVideo.currentTime.toFixed(1)}s/${activeVideo.duration.toFixed(1)}s (${progress}%) - ${timeLeft.toFixed(1)}s left`);
+                            }
+                        }
+                    }
+                }, 500); // Check every 500ms
+                
+            } catch (error) {
+                log(`INIT ERROR: ${error.message}`);
+                updateStatus(`Initialization failed: ${error.message}`);
+            }
+        }
+        
+        // Start test when page loads
+        initTest();
+    </script>
+</body>
+</html>

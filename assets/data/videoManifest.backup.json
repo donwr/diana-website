@@ -1,0 +1,49 @@
+{
+  "version": "1.0",
+  "lastUpdated": "2025-01-27",
+  "videos": [
+    {
+      "id": "all-night",
+      "title": "All Night",
+      "artist": "Diana Donatella",
+      "duration": 180,
+      "spotifyUrl": "https://open.spotify.com/track/example-all-night",
+      "cloudfront": {
+        "webm-vp9": "https://placeholder-cloudfront-url.cloudfront.net/all-night-vp9.webm",
+        "webm-vp8": "https://placeholder-cloudfront-url.cloudfront.net/all-night-vp8.webm",
+        "mp4-h264": "https://placeholder-cloudfront-url.cloudfront.net/all-night.mp4"
+      },
+      "local": "./assets/video/All-Night.mp4",
+      "metadata": {
+        "aspectRatio": "16:9",
+        "quality": "1080p",
+        "bitrate": "2500kbps"
+      }
+    },
+    {
+      "id": "lost",
+      "title": "Lost",
+      "artist": "Diana Donatella",
+      "duration": 195,
+      "spotifyUrl": "https://open.spotify.com/track/example-lost",
+      "cloudfront": {
+        "webm-vp9": "https://placeholder-cloudfront-url.cloudfront.net/lost-vp9.webm",
+        "webm-vp8": "https://placeholder-cloudfront-url.cloudfront.net/lost-vp8.webm",
+        "mp4-h264": "https://placeholder-cloudfront-url.cloudfront.net/lost.mp4"
+      },
+      "local": "./assets/video/Lost.mp4",
+      "metadata": {
+        "aspectRatio": "16:9",
+        "quality": "1080p",
+        "bitrate": "2500kbps"
+      }
+    }
+  ],
+  "settings": {
+    "autoplay": true,
+    "loop": true,
+    "muted": true,
+    "preload": "metadata",
+    "playsinline": true
+  }
+}

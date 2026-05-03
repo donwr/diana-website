@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diana Video Streaming Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .status { margin: 10px 0; padding: 10px; background: #f0f0f0; }
+        .error { background: #ffebee; color: #c62828; }
+        .success { background: #e8f5e8; color: #2e7d32; }
+        button { margin: 5px; padding: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Diana Video Streaming System Test</h1>
+    <div id="status" class="status">Initializing...</div>
+    
+    <h2>Controls</h2>
+    <button onclick="testNextVideo()">Test Next Video</button>
+    <button onclick="showStats()">Show Stats</button>
+    <button onclick="showPerformance()">Show Performance</button>
+    <button onclick="testAccessibility()">Test Accessibility</button>
+    
+    <h2>Current Status</h2>
+    <pre id="info"></pre>
+    
+    <h2>Console Output</h2>
+    <div id="console" style="height: 300px; overflow-y: scroll; background: #000; color: #0f0; padding: 10px; font-family: monospace;"></div>
+
+    <script type="module">
+        // Capture console output
+        const consoleDiv = document.getElementById('console');
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+        
+        function addToConsole(type, ...args) {
+            const timestamp = new Date().toISOString().substr(11, 12);
+            const line = document.createElement('div');
+            line.style.color = type === 'error' ? '#ff6666' : type === 'warn' ? '#ffff66' : '#00ff00';
+            line.textContent = `${timestamp} [${type.toUpperCase()}] ${args.join(' ')}`;
+            consoleDiv.appendChild(line);
+            consoleDiv.scrollTop = consoleDiv.scrollHeight;
+        }
+        
+        console.log = (...args) => { originalLog(...args); addToConsole('log', ...args); };
+        console.error = (...args) => { originalError(...args); addToConsole('error', ...args); };
+        console.warn = (...args) => { originalWarn(...args); addToConsole('warn', ...args); };
+        
+        // Test functions
+        window.testNextVideo = () => {
+            if (window.dianaApp) {
+                window.dianaApp.nextVideo().then(result => {
+                    updateStatus(`Next video transition: ${result ? 'Success' : 'Failed'}`, result ? 'success' : 'error');
+                });
+            }
+        };
+        
+        window.showStats = () => {
+            if (window.dianaApp) {
+                const stats = window.dianaApp.getVideoStats();
+                document.getElementById('info').textContent = JSON.stringify(stats, null, 2);
+            }
+        };
+        
+        window.showPerformance = () => {
+            if (window.dianaApp) {
+                const metrics = window.dianaApp.getDetailedMetrics();
+                document.getElementById('info').textContent = JSON.stringify(metrics, null, 2);
+            }
+        };
+        
+        window.testAccessibility = () => {
+            updateStatus('Testing accessibility features...', 'success');
+            // Simulate keyboard events
+            document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+            setTimeout(() => {
+                document.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowRight' }));
+            }, 1000);
+        };
+        
+        function updateStatus(message, type = '') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+        }
+        
+        // Import and test the video system
+        import('./script.js').then(() => {
+            updateStatus('Video streaming system loaded successfully!', 'success');
+            
+            // Wait for initialization
+            setTimeout(() => {
+                if (window.dianaApp) {
+                    updateStatus('Diana Video App initialized!', 'success');
+                    showStats();
+                } else {
+                    updateStatus('Diana Video App failed to initialize', 'error');
+                }
+            }, 2000);
+        }).catch(error => {
+            updateStatus(`Failed to load video system: ${error.message}`, 'error');
+            console.error('Import error:', error);
+        });
+    </script>
+</body>
+</html>

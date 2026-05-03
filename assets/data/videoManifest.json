@@ -1,0 +1,55 @@
+{
+  "version": "1.0",
+  "lastUpdated": "2025-09-27",
+  "videos": [
+    {
+      "id": "all-night",
+      "title": "All Night",
+      "artist": "Diana Donatella",
+      "duration": 4,
+      "spotifyUrl": "https://open.spotify.com/track/0Y2tFkwZvzP12x2As3zmjF",
+      "cloudfront": {
+        "webm-vp9": "https://dbubkrlyn01uz.cloudfront.net/all-night-vp9.webm",
+        "webm-vp8": "https://dbubkrlyn01uz.cloudfront.net/all-night-vp8.webm",
+        "mp4-h264": "https://dbubkrlyn01uz.cloudfront.net/all-night.mp4"
+      },
+      "local": "./assets/video/All-Night.mp4",
+      "metadata": {
+        "aspectRatio": "16:9",
+        "quality": "1080p",
+        "bitrate": "2500kbps"
+      },
+      "thumbnail": "https://dbubkrlyn01uz.cloudfront.net/thumbnails/all-night-thumb.jpg"
+    },
+    {
+      "id": "lost",
+      "title": "Lost",
+      "artist": "Diana Donatella",
+      "duration": 18,
+      "spotifyUrl": "https://open.spotify.com/track/example-lost",
+      "cloudfront": {
+        "webm-vp9": "https://dbubkrlyn01uz.cloudfront.net/lost-vp9.webm",
+        "webm-vp8": "https://dbubkrlyn01uz.cloudfront.net/lost-vp8.webm",
+        "mp4-h264": "https://dbubkrlyn01uz.cloudfront.net/lost.mp4"
+      },
+      "local": "./assets/video/Lost.mp4",
+      "metadata": {
+        "aspectRatio": "16:9",
+        "quality": "1080p",
+        "bitrate": "2500kbps"
+      },
+      "thumbnail": "https://dbubkrlyn01uz.cloudfront.net/thumbnails/lost-thumb.jpg"
+    }
+  ],
+  "settings": {
+    "autoplay": true,
+    "loop": false,
+    "muted": true,
+    "preload": "metadata",
+    "playsinline": true
+  },
+  "cloudfront": {
+    "domain": "https://dbubkrlyn01uz.cloudfront.net",
+    "enabled": true
+  }
+}

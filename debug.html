@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Debug Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        video { width: 400px; height: 300px; border: 1px solid #ccc; }
+        .debug { background: #f0f0f0; padding: 10px; margin: 10px 0; font-family: monospace; }
+    </style>
+</head>
+<body>
+    <h1>Video Debug Test</h1>
+    <video id="testVideo" controls>
+        <source src="./assets/video/All-Night.mp4" type="video/mp4">
+    </video>
+    
+    <div class="debug" id="debugOutput"></div>
+    
+    <script>
+        const video = document.getElementById('testVideo');
+        const debug = document.getElementById('debugOutput');
+        
+        function log(message) {
+            const timestamp = new Date().toISOString().substr(11, 12);
+            debug.innerHTML += `[${timestamp}] ${message}<br>`;
+            console.log(message);
+        }
+        
+        video.addEventListener('loadeddata', () => {
+            log(`Video loaded: duration = ${video.duration}s, currentTime = ${video.currentTime}s`);
+        });
+        
+        video.addEventListener('play', () => {
+            log('Video started playing');
+        });
+        
+        video.addEventListener('pause', () => {
+            log('Video paused');
+        });
+        
+        video.addEventListener('ended', () => {
+            log('Video ENDED - this should trigger transitions');
+        });
+        
+        video.addEventListener('timeupdate', () => {
+            if (video.duration > 0) {
+                const progress = (video.currentTime / video.duration * 100).toFixed(1);
+                if (video.currentTime > 0 && video.currentTime % 1 < 0.1) { // Log every second
+                    log(`Progress: ${video.currentTime.toFixed(1)}s / ${video.duration.toFixed(1)}s (${progress}%)`);
+                }
+            }
+        });
+        
+        log('Debug test initialized');
+    </script>
+</body>
+</html>
